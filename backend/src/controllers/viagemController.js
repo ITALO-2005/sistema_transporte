@@ -2,6 +2,7 @@ const viagensStore = require('../models/viagensStore');
 const filaEsperaStore = require('../models/filaEsperaStore');
 const pacientesStore = require('../models/pacientesStore');
 const veiculosStore = require('../models/veiculosStore');
+const motoristasStore = require('../models/motoristasStore');
 const historicoStore = require('../models/historicoStore');
 const filaService = require('../services/filaService');
 
@@ -44,10 +45,14 @@ exports.agendar = (req, res) => {
   const veiculoId = Number(req.body.veiculoId);
   const passageiros = Number(req.body.passageiros);
   const { data, hora, destino, motivo } = req.body;
-  const motorista =
-  typeof req.body.motorista === 'string'
-    ? req.body.motorista.trim()
-    : '';
+  const motoristaInformado =
+    typeof req.body.motorista === 'string'
+      ? req.body.motorista.trim()
+      : '';
+  const motoristaIdInformado =
+    req.body.motoristaId !== undefined &&
+    req.body.motoristaId !== null &&
+    req.body.motoristaId !== '';
 
   if (
     !Number.isInteger(pacienteId) ||
@@ -64,6 +69,21 @@ exports.agendar = (req, res) => {
     !motivo.trim()
   ) {
     return res.status(400).json({ erro: 'Preencha os dados da viagem corretamente.' });
+  }
+
+  let motorista = motoristaInformado;
+  let motoristaId;
+  if (motoristaIdInformado) {
+    motoristaId = Number(req.body.motoristaId);
+    if (!Number.isInteger(motoristaId) || motoristaId <= 0) {
+      return res.status(400).json({ erro: 'O motorista selecionado é inválido.' });
+    }
+
+    const motoristaCadastrado = motoristasStore.buscarPorId(motoristaId);
+    if (!motoristaCadastrado || motoristaCadastrado.situacao !== 'Ativo') {
+      return res.status(400).json({ erro: 'O motorista selecionado não existe ou não está ativo.' });
+    }
+    motorista = motoristaCadastrado.nome;
   }
 
   const paciente = pacientesStore.buscarPorId(pacienteId);
@@ -102,6 +122,7 @@ exports.agendar = (req, res) => {
       motivo: motivo.trim(),
       passageiros,
       motorista,
+      ...(motoristaId !== undefined && { motoristaId }),
     });
 
     historicoStore.registrar({
@@ -126,6 +147,7 @@ exports.agendar = (req, res) => {
     motivo: motivo.trim(),
     passageiros,
     motorista,
+    ...(motoristaId !== undefined && { motoristaId }),
   });
 
   historicoStore.registrar({

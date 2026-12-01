@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { FiHome, FiUserPlus, FiSearch, FiTruck, FiMap, FiClock, FiList, FiActivity, FiDroplet } from 'react-icons/fi';
+import { FiHome, FiUserPlus, FiSearch, FiTruck, FiUserCheck, FiMap, FiClock, FiList, FiActivity, FiDroplet } from 'react-icons/fi';
 import logoPrefeitura from '../assets/logo-prefeitura.png';
 import './Layout.css';
 
@@ -8,6 +8,7 @@ const menuItems = [
   { to: '/pacientes/cadastrar', label: 'Cadastrar Paciente', Icon: FiUserPlus },
   { to: '/pacientes/consultar', label: 'Consultar Paciente', Icon: FiSearch },
   { to: '/veiculos', label: 'Veículos', Icon: FiTruck },
+  { to: '/motoristas', label: 'Motoristas', Icon: FiUserCheck },
   { to: '/viagens', label: 'Agendar viagem', Icon: FiMap },
   { to: '/fila', label: 'Fila de Espera', Icon: FiClock },
   { to: '/embarque', label: 'Lista de Embarque', Icon: FiList },

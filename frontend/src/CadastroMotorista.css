@@ -1,0 +1,74 @@
+.motoristas-section {
+  margin-top: 32px;
+}
+
+.motoristas-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.motoristas-heading h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--color-text);
+}
+
+.motoristas-heading > span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.motoristas-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.motoristas-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.motoristas-table th,
+.motoristas-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.motoristas-table th {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.motoristas-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.motorista-cnh {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.motoristas-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 18px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+}
+
+.motoristas-empty p {
+  margin: 0;
+  font-size: 14px;
+}
