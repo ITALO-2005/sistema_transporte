@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const pacienteRoutes = require('./routes/pacienteRoutes');
 const veiculoRoutes = require('./routes/veiculoRoutes');
+const motoristaRoutes = require('./routes/motoristaRoutes');
 const viagemRoutes = require('./routes/viagemRoutes');
 const filaEsperaRoutes = require('./routes/filaEsperaRoutes');
 const quilometragemRoutes = require('./routes/quilometragemRoutes');
@@ -17,6 +18,7 @@ app.get('/', (req, res) => {
 
 app.use('/api/pacientes', pacienteRoutes);
 app.use('/api/veiculos', veiculoRoutes);
+app.use('/api/motoristas', motoristaRoutes);
 app.use('/api/viagens', viagemRoutes);
 app.use('/api/fila', filaEsperaRoutes);
 app.use('/api/quilometragem', quilometragemRoutes);

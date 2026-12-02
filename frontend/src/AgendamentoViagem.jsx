@@ -8,7 +8,7 @@ import './AgendamentoViagem.css';
 const formularioInicial = {
   pacienteId: '',
   veiculoId: '',
-  motorista: '',
+  motoristaId: '',
   data: '',
   hora: '',
   destino: '',
@@ -27,6 +27,7 @@ export default function AgendamentoViagem() {
   const [form, setForm] = useState(formularioInicial);
   const [pacientes, setPacientes] = useState([]);
   const [veiculos, setVeiculos] = useState([]);
+  const [motoristas, setMotoristas] = useState([]);
   const [viagens, setViagens] = useState([]);
   const [mensagem, setMensagem] = useState(null);
   const [mensagemTabela, setMensagemTabela] = useState(null);
@@ -37,13 +38,15 @@ export default function AgendamentoViagem() {
   async function carregarDados() {
     setCarregando(true);
     try {
-      const [pacientesResposta, veiculosResposta, viagensResposta] = await Promise.all([
+      const [pacientesResposta, veiculosResposta, motoristasResposta, viagensResposta] = await Promise.all([
         axios.get('http://localhost:3333/api/pacientes'),
         axios.get('http://localhost:3333/api/veiculos'),
+        axios.get('http://localhost:3333/api/motoristas?ativos=true'),
         axios.get('http://localhost:3333/api/viagens'),
       ]);
       setPacientes(pacientesResposta.data);
       setVeiculos(veiculosResposta.data);
+      setMotoristas(motoristasResposta.data);
       setViagens(viagensResposta.data);
     } catch {
       setMensagem({ texto: 'Não foi possível carregar os dados dos agendamentos.', tipo: 'erro' });
@@ -140,9 +143,9 @@ export default function AgendamentoViagem() {
     <div>
       <PageHeader titulo="Agendar Viagem" subtitulo="Organize o transporte do paciente e acompanhe as viagens agendadas." />
 
-      {(!pacientes.length || !veiculos.some((veiculo) => veiculo.situacao === 'Ativo')) && !carregando && (
+      {(!pacientes.length || !veiculos.some((veiculo) => veiculo.situacao === 'Ativo') || !motoristas.length) && !carregando && (
         <div className="viagem-aviso">
-          Para agendar, cadastre pelo menos um paciente e um veículo ativo nas respectivas telas.
+          Para agendar, cadastre pelo menos um paciente, um veículo e um motorista ativos nas respectivas telas.
         </div>
       )}
 
@@ -171,15 +174,13 @@ export default function AgendamentoViagem() {
               </select>
             </div>
             <div>
-              <label htmlFor="motorista">Motorista responsável</label>
-              <input
-                id="motorista"
-                name="motorista"
-                type="text"
-                value={form.motorista}
-                onChange={handleChange}
-                placeholder="Nome do motorista"
-              />
+              <label htmlFor="motoristaId">Motorista responsável *</label>
+              <select id="motoristaId" name="motoristaId" value={form.motoristaId} onChange={handleChange} required>
+                <option value="">Selecione o motorista</option>
+                {motoristas.map((motorista) => (
+                  <option key={motorista.id} value={motorista.id}>{motorista.nome}</option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -231,7 +232,7 @@ export default function AgendamentoViagem() {
               {mensagem.texto}
             </div>
           )}
-          <button type="submit" disabled={enviando || carregando || !pacientes.length || !veiculos.some((veiculo) => veiculo.situacao === 'Ativo')}>
+          <button type="submit" disabled={enviando || carregando || !pacientes.length || !veiculos.some((veiculo) => veiculo.situacao === 'Ativo') || !motoristas.length}>
             {enviando ? 'Agendando...' : 'Agendar Viagem'}
           </button>
         </div>

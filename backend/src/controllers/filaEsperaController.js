@@ -78,6 +78,7 @@ exports.agendar = (req, res) => {
     motivo: solicitacao.motivo,
     passageiros: solicitacao.passageiros,
     motorista,
+    ...(solicitacao.motoristaId !== undefined && { motoristaId: solicitacao.motoristaId }),
   });
 
   filaEsperaStore.remover(solicitacao.id);
