@@ -19,6 +19,19 @@ export default function CadastroVeiculo() {
   const [form, setForm] = useState(formularioInicial);
   const [veiculos, setVeiculos] = useState([]);
   const [mensagem, setMensagem] = useState(null);
+  const [marcas, setMarcas] = useState([]);
+  const [modelos, setModelos] = useState([]);
+  const [facetas, setFacetas] = useState({ carrocerias: [], anos: [] });
+  const [marcaSelecionada, setMarcaSelecionada] = useState('');
+  const [modeloSelecionado, setModeloSelecionado] = useState('');
+  const [catalogoCarregando, setCatalogoCarregando] = useState(false);
+  const [erroCatalogo, setErroCatalogo] = useState('');
+
+  useEffect(() => {
+    axios.get('http://localhost:3333/api/veiculos/catalogo/marcas')
+      .then((resposta) => setMarcas(resposta.data))
+      .catch(() => setErroCatalogo('Catálogo indisponível. Você pode preencher os dados manualmente.'));
+  }, []);
 
   async function carregarVeiculos() {
     try {
@@ -36,6 +49,65 @@ export default function CadastroVeiculo() {
   function handleChange(e) {
     const { name, value } = e.target;
     setForm({ ...form, [name]: name === 'placa' ? value.toUpperCase() : value });
+  }
+
+  async function selecionarMarca(e) {
+    const make = e.target.value;
+    setMarcaSelecionada(make);
+    setModeloSelecionado('');
+    setModelos([]);
+    setFacetas({ carrocerias: [], anos: [] });
+    setErroCatalogo('');
+    if (!make) return;
+
+    setForm((atual) => ({ ...atual, marca: make }));
+    setCatalogoCarregando(true);
+    try {
+      const resposta = await axios.get('http://localhost:3333/api/veiculos/catalogo/modelos', { params: { make } });
+      setModelos(resposta.data.modelos || []);
+      setFacetas({ carrocerias: resposta.data.carrocerias || [], anos: resposta.data.anos || [] });
+    } catch {
+      setErroCatalogo('Não foi possível carregar os modelos. Você pode preencher os dados manualmente.');
+    } finally {
+      setCatalogoCarregando(false);
+    }
+  }
+
+  async function selecionarModelo(e) {
+    const model = e.target.value;
+    setModeloSelecionado(model);
+    if (!model) return;
+
+    setForm((atual) => ({ ...atual, marca: marcaSelecionada, modelo: model }));
+    setCatalogoCarregando(true);
+    setErroCatalogo('');
+    try {
+      const resposta = await axios.get('http://localhost:3333/api/veiculos/catalogo/detalhes', {
+        params: { make: marcaSelecionada, model },
+      });
+      const carrocerias = resposta.data.carrocerias || facetas.carrocerias;
+      const anos = resposta.data.anos || facetas.anos;
+      const carroceria = String(carrocerias[0] || '').toLowerCase();
+      const tipo = carroceria.includes('van') ? 'Van'
+        : carroceria.includes('mini') && carroceria.includes('bus') ? 'Micro-ônibus'
+          : carroceria.includes('bus') || carroceria.includes('ônibus') || carroceria.includes('onibus') ? 'Ônibus'
+          : carroceria.includes('ambulance') || carroceria.includes('ambulância') ? 'Ambulância'
+            : carroceria.includes('truck') || carroceria.includes('pickup') ? 'Outro'
+              : ['car', 'sedan', 'coupe', 'hatchback', 'wagon', 'suv'].some((tipoCarro) => carroceria.includes(tipoCarro)) ? 'Carro' : '';
+      const ano = [...anos].sort((a, b) => Number(b) - Number(a))[0];
+      setForm((atual) => ({
+        ...atual,
+        marca: marcaSelecionada,
+        modelo: model,
+        ...(tipo ? { tipo } : {}),
+        ...(ano ? { ano: String(ano) } : {}),
+      }));
+      setFacetas({ carrocerias, anos });
+    } catch {
+      setErroCatalogo('Modelo selecionado; não foi possível sugerir tipo e ano. Você pode informá-los manualmente.');
+    } finally {
+      setCatalogoCarregando(false);
+    }
   }
 
   async function handleSubmit(e) {
@@ -58,6 +130,27 @@ export default function CadastroVeiculo() {
       <form onSubmit={handleSubmit} className="form-card">
         <div className="form-section">
           <span className="section-label">Identificação do veículo</span>
+          <div className="catalogo-veiculos">
+            <p>Busca assistida no catálogo <span>(opcional)</span></p>
+            <div className="catalogo-veiculos-grid">
+              <div>
+                <label htmlFor="catalogoMarca">Marca do catálogo</label>
+                <select id="catalogoMarca" value={marcaSelecionada} onChange={selecionarMarca}>
+                  <option value="">Selecione uma marca</option>
+                  {marcas.map((marca) => <option key={marca} value={marca}>{marca}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="catalogoModelo">Modelo do catálogo</label>
+                <select id="catalogoModelo" value={modeloSelecionado} onChange={selecionarModelo} disabled={!marcaSelecionada || catalogoCarregando}>
+                  <option value="">{catalogoCarregando ? 'Carregando...' : 'Selecione um modelo'}</option>
+                  {modelos.map((modelo) => <option key={modelo} value={modelo}>{modelo}</option>)}
+                </select>
+              </div>
+            </div>
+            {erroCatalogo && <p className="catalogo-veiculos-aviso" role="status">{erroCatalogo}</p>}
+            {!!facetas.anos.length && <small>O catálogo informa anos e carrocerias disponíveis; os campos abaixo continuam editáveis.</small>}
+          </div>
           <div className="form-grid">
             <div>
               <label htmlFor="placa">Placa *</label>
