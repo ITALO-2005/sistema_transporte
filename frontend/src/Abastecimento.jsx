@@ -38,9 +38,9 @@ export default function Abastecimento() {
   const [mensagem, setMensagem] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
-  const [buscandoPostos, setBuscandoPostos] = useState(false);
-  const [postosEncontrados, setPostosEncontrados] = useState([]);
-  const [erroPostos, setErroPostos] = useState('');
+  const [capturandoLocalizacao, setCapturandoLocalizacao] = useState(false);
+  const [erroLocalizacao, setErroLocalizacao] = useState('');
+  const [mostrarMapaPosto, setMostrarMapaPosto] = useState(false);
 
   async function carregar() {
     try {
@@ -66,41 +66,38 @@ export default function Abastecimento() {
 
   function alterar(e) {
     const { name, value } = e.target;
-    setForm((atual) => ({
-      ...atual,
-      [name]: value,
-      ...(name === 'posto' ? { postoEndereco: '', postoLat: '', postoLng: '' } : {}),
-    }));
-    if (name === 'posto') setPostosEncontrados([]);
+    setForm((atual) => ({ ...atual, [name]: value }));
+    if (name === 'posto') setErroLocalizacao('');
   }
 
-  async function buscarPostos() {
-    setBuscandoPostos(true);
-    setErroPostos('');
-    try {
-      const resposta = await axios.get('http://localhost:3333/api/abastecimentos/postos', {
-        params: { busca: form.posto },
-      });
-      setPostosEncontrados(resposta.data);
-      if (!resposta.data.length) setErroPostos('Nenhum posto encontrado para essa busca.');
-    } catch (err) {
-      setErroPostos(err.response?.data?.erro || 'Não foi possível buscar postos no Google Maps. Você pode informar o nome manualmente.');
-      setPostosEncontrados([]);
-    } finally {
-      setBuscandoPostos(false);
+  function usarLocalizacaoAtual() {
+    if (!navigator.geolocation) {
+      setErroLocalizacao('Este navegador não oferece suporte à geolocalização. Você pode informar o posto manualmente.');
+      return;
     }
-  }
 
-  function selecionarPosto(posto) {
-    setForm((atual) => ({
-      ...atual,
-      posto: posto.nome,
-      postoEndereco: posto.endereco,
-      postoLat: posto.lat,
-      postoLng: posto.lng,
-    }));
-    setPostosEncontrados([]);
-    setErroPostos('');
+    setCapturandoLocalizacao(true);
+    setErroLocalizacao('');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setForm((atual) => ({
+          ...atual,
+          postoLat: coords.latitude,
+          postoLng: coords.longitude,
+        }));
+        setMostrarMapaPosto(true);
+        setCapturandoLocalizacao(false);
+      },
+      (erro) => {
+        setErroLocalizacao(
+          erro.code === erro.PERMISSION_DENIED
+            ? 'Permissão de localização negada. Você pode informar o posto manualmente.'
+            : 'Não foi possível obter sua localização. Verifique as permissões do navegador ou informe o posto manualmente.',
+        );
+        setCapturandoLocalizacao(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
   }
 
   async function registrar(e) {
@@ -185,32 +182,29 @@ export default function Abastecimento() {
 
           <div className="abast-cheio">
             <label htmlFor="posto">Posto (opcional)</label>
-            <input id="posto" name="posto" type="text" maxLength="80" placeholder="Nome do posto"
+            <input id="posto" name="posto" type="text" maxLength="80" placeholder="Ex.: Posto Central, Frei Martinho - PB"
               value={form.posto} onChange={alterar} />
-            <div className="abast-busca-posto">
-              <button type="button" onClick={buscarPostos} disabled={buscandoPostos}>
-                {buscandoPostos ? 'Buscando...' : 'Buscar posto no Google Maps'}
+            <div className="abast-acoes-posto">
+              <button type="button" onClick={usarLocalizacaoAtual} disabled={capturandoLocalizacao}>
+                {capturandoLocalizacao ? 'Obtendo localização...' : 'Usar localização atual'}
               </button>
-              {erroPostos && <span role="status">{erroPostos}</span>}
+              <button
+                type="button"
+                onClick={() => setMostrarMapaPosto((atual) => !atual)}
+                disabled={!form.posto.trim() && (form.postoLat === '' || form.postoLng === '')}
+              >
+                {mostrarMapaPosto ? 'Ocultar mapa' : 'Ver no mapa'}
+              </button>
+              {erroLocalizacao && <span role="status">{erroLocalizacao}</span>}
             </div>
-            {postosEncontrados.length > 0 && (
-              <ul className="abast-resultados-postos">
-                {postosEncontrados.map((posto) => (
-                  <li key={posto.id}>
-                    <button type="button" onClick={() => selecionarPosto(posto)}>
-                      <strong>{posto.nome}</strong>
-                      <span>{posto.endereco}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {form.postoLat !== '' && form.postoLng !== '' && (
+            {mostrarMapaPosto && (form.posto.trim() || (form.postoLat !== '' && form.postoLng !== '')) && (
               <div className="abast-posto-selecionado">
                 {form.postoEndereco && <p>{form.postoEndereco}</p>}
                 <iframe
                   title={`Mapa de ${form.posto || 'posto selecionado'}`}
-                  src={`https://www.google.com/maps?q=${form.postoLat},${form.postoLng}&output=embed`}
+                  src={form.postoLat !== '' && form.postoLng !== ''
+                    ? `https://maps.google.com/maps?q=${form.postoLat},${form.postoLng}&z=15&output=embed`
+                    : `https://maps.google.com/maps?q=${encodeURIComponent(`${form.posto} Frei Martinho PB`)}&z=15&output=embed`}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
@@ -273,7 +267,8 @@ export default function Abastecimento() {
                       <td>{a.kmAbastecimento !== null ? Number(a.kmAbastecimento).toLocaleString('pt-BR') : '—'}</td>
                       <td>
                         {a.posto || '—'}
-                        {a.postoLat !== null && a.postoLat !== undefined && a.postoLng !== null && a.postoLng !== undefined && (
+                        {a.postoLat !== null && a.postoLat !== undefined && a.postoLat !== ''
+                          && a.postoLng !== null && a.postoLng !== undefined && a.postoLng !== '' ? (
                           <a
                             className="abast-link-mapa"
                             href={`https://www.google.com/maps?q=${a.postoLat},${a.postoLng}`}
@@ -282,7 +277,16 @@ export default function Abastecimento() {
                           >
                             Ver no mapa
                           </a>
-                        )}
+                        ) : a.posto ? (
+                          <a
+                            className="abast-link-mapa"
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.posto)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Ver no mapa
+                          </a>
+                        ) : null}
                       </td>
                     </tr>
                   ))}

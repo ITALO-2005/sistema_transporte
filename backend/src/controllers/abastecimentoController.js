@@ -59,7 +59,7 @@ exports.listar = (_req, res) => {
   return res.json(abastecimentosStore.listar().map(montarItem));
 };
 
-// POST /api/abastecimentos  { viagemId, combustivel, litros, valorTotal, kmAbastecimento?, posto? }
+// POST /api/abastecimentos  { viagemId, combustivel, litros, valorTotal, kmAbastecimento?, posto?, postoEndereco?, postoLat?, postoLng? }
 exports.registrar = (req, res) => {
   const viagemId = Number(req.body.viagemId);
   const { combustivel } = req.body;

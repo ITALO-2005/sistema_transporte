@@ -3,7 +3,6 @@ const { request, novoApp, criarPaciente, criarVeiculo, agendar } = require('./aj
 describe('APIs externas', () => {
   const fetchOriginal = global.fetch;
   const apiNinjasOriginal = process.env.API_NINJAS_KEY;
-  const googleMapsOriginal = process.env.GOOGLE_MAPS_API_KEY;
 
   beforeEach(() => {
     global.fetch = jest.fn();
@@ -13,8 +12,6 @@ describe('APIs externas', () => {
     global.fetch = fetchOriginal;
     if (apiNinjasOriginal === undefined) delete process.env.API_NINJAS_KEY;
     else process.env.API_NINJAS_KEY = apiNinjasOriginal;
-    if (googleMapsOriginal === undefined) delete process.env.GOOGLE_MAPS_API_KEY;
-    else process.env.GOOGLE_MAPS_API_KEY = googleMapsOriginal;
   });
 
   test('consulta marcas e modelos com a API Ninjas', async () => {
@@ -57,41 +54,6 @@ describe('APIs externas', () => {
     expect(marcas.body).toEqual({ erro: 'API de veículos não configurada no servidor.' });
     expect(modelos.status).toBe(503);
     expect(global.fetch).not.toHaveBeenCalled();
-  });
-
-  test('formata resultados do Google Places e retorna 503 sem chave', async () => {
-    process.env.GOOGLE_MAPS_API_KEY = 'chave-teste';
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        places: [{
-          id: 'place-1',
-          displayName: { text: 'Posto Central' },
-          formattedAddress: 'Rua Principal, 10',
-          location: { latitude: -6.45, longitude: -36.18 },
-        }],
-      }),
-    });
-    const app = novoApp();
-
-    const resposta = await request(app).get('/api/abastecimentos/postos?busca=Frei%20Martinho');
-
-    expect(resposta.status).toBe(200);
-    expect(resposta.body).toEqual([{
-      id: 'place-1',
-      nome: 'Posto Central',
-      endereco: 'Rua Principal, 10',
-      lat: -6.45,
-      lng: -36.18,
-    }]);
-    expect(global.fetch.mock.calls[0][1].headers['X-Goog-FieldMask']).toBe(
-      'places.id,places.displayName,places.formattedAddress,places.location',
-    );
-
-    delete process.env.GOOGLE_MAPS_API_KEY;
-    const semChave = await request(novoApp()).get('/api/abastecimentos/postos');
-    expect(semChave.status).toBe(503);
-    expect(semChave.body).toEqual({ erro: 'API do Google Maps não configurada no servidor.' });
   });
 
   test('registra os dados opcionais de endereço e coordenadas do posto', async () => {

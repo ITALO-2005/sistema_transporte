@@ -64,14 +64,15 @@
   box-shadow: 0 0 0 3px rgba(14, 165, 160, 0.12);
 }
 
-.abast-busca-posto {
+.abast-acoes-posto {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 9px;
 }
 
-.abast-busca-posto button {
+.abast-acoes-posto button {
   padding: 8px 12px;
   border: 1px solid var(--color-border);
   border-radius: 7px;
@@ -82,53 +83,14 @@
   cursor: pointer;
 }
 
-.abast-busca-posto button:disabled {
+.abast-acoes-posto button:disabled {
   opacity: 0.6;
-  cursor: wait;
+  cursor: not-allowed;
 }
 
-.abast-busca-posto span {
+.abast-acoes-posto span {
+  align-self: center;
   color: #8a5a00;
-  font-size: 12px;
-}
-
-.abast-resultados-postos {
-  max-height: 220px;
-  overflow-y: auto;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-}
-
-.abast-resultados-postos button {
-  display: block;
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-  text-align: left;
-  cursor: pointer;
-}
-
-.abast-resultados-postos li:last-child button {
-  border-bottom: 0;
-}
-
-.abast-resultados-postos button:hover {
-  background: var(--color-background);
-}
-
-.abast-resultados-postos strong,
-.abast-resultados-postos span {
-  display: block;
-}
-
-.abast-resultados-postos span {
-  margin-top: 3px;
-  color: var(--color-text-muted);
   font-size: 12px;
 }
 

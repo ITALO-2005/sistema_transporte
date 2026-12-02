@@ -4,9 +4,8 @@ services:
     restart: unless-stopped
     ports:
       - "3333:3333"
-    env_file:
-      - path: ./backend/.env
-        required: false
+    environment:
+      API_NINJAS_KEY: ${API_NINJAS_KEY:-}
 
   frontend:
     build: ./frontend
