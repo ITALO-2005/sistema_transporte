@@ -12,6 +12,9 @@ function criar(dados) {
   const abastecimento = {
     id: proximoId++,
     ...dados,
+    postoEndereco: dados.postoEndereco ?? null,
+    postoLat: dados.postoLat ?? null,
+    postoLng: dados.postoLng ?? null,
     registradoEm: new Date().toISOString(),
   };
   abastecimentos.unshift(abastecimento);

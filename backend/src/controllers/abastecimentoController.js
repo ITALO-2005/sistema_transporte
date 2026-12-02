@@ -92,6 +92,19 @@ exports.registrar = (req, res) => {
     return res.status(400).json({ erro: 'O nome do posto deve ter no máximo 80 caracteres.' });
   }
 
+  const postoEndereco = typeof req.body.postoEndereco === 'string' ? req.body.postoEndereco.trim() : null;
+  const postoLat = req.body.postoLat === undefined || req.body.postoLat === null || req.body.postoLat === ''
+    ? null
+    : Number(req.body.postoLat);
+  const postoLng = req.body.postoLng === undefined || req.body.postoLng === null || req.body.postoLng === ''
+    ? null
+    : Number(req.body.postoLng);
+
+  if ((postoLat !== null && (!Number.isFinite(postoLat) || postoLat < -90 || postoLat > 90))
+    || (postoLng !== null && (!Number.isFinite(postoLng) || postoLng < -180 || postoLng > 180))) {
+    return res.status(400).json({ erro: 'As coordenadas do posto são inválidas.' });
+  }
+
   // Quilometragem no momento do abastecimento (opcional)
   let kmAbastecimento = null;
   const kmBruto = req.body.kmAbastecimento;
@@ -125,6 +138,9 @@ exports.registrar = (req, res) => {
     valorTotal: Math.round(valorTotal * 100) / 100,
     kmAbastecimento,
     posto,
+    postoEndereco,
+    postoLat,
+    postoLng,
   });
 
   return res.status(201).json(montarItem(abastecimento));

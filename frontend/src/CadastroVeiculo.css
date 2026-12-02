@@ -2,6 +2,65 @@
   margin-top: 32px;
 }
 
+.catalogo-veiculos {
+  margin: 0 0 22px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.catalogo-veiculos > p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.catalogo-veiculos > p span,
+.catalogo-veiculos small {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.catalogo-veiculos-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.catalogo-veiculos label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.catalogo-veiculos select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.catalogo-veiculos select:disabled {
+  opacity: 0.65;
+}
+
+.catalogo-veiculos small {
+  display: block;
+  margin-top: 10px;
+}
+
+.catalogo-veiculos-aviso {
+  margin: 10px 0 0;
+  color: #8a5a00;
+  font-size: 12.5px;
+}
+
 .veiculos-heading {
   display: flex;
   align-items: baseline;
@@ -93,6 +152,10 @@
 }
 
 @media (max-width: 640px) {
+  .catalogo-veiculos-grid {
+    grid-template-columns: 1fr;
+  }
+
   .form-card {
     padding: 22px 18px;
   }
