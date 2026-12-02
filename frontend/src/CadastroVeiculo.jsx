@@ -26,6 +26,8 @@ export default function CadastroVeiculo() {
   const [modeloSelecionado, setModeloSelecionado] = useState('');
   const [catalogoCarregando, setCatalogoCarregando] = useState(false);
   const [erroCatalogo, setErroCatalogo] = useState('');
+  const [consultandoPlaca, setConsultandoPlaca] = useState(false);
+  const [mensagemPlaca, setMensagemPlaca] = useState(null);
 
   useEffect(() => {
     axios.get('http://localhost:3333/api/veiculos/catalogo/marcas')
@@ -49,6 +51,31 @@ export default function CadastroVeiculo() {
   function handleChange(e) {
     const { name, value } = e.target;
     setForm({ ...form, [name]: name === 'placa' ? value.toUpperCase() : value });
+    if (name === 'placa') setMensagemPlaca(null);
+  }
+
+  async function buscarPlaca() {
+    setMensagemPlaca(null);
+    setConsultandoPlaca(true);
+    try {
+      const resposta = await axios.get(
+        `http://localhost:3333/api/veiculos/placa/${encodeURIComponent(form.placa)}`,
+      );
+      setForm((atual) => ({
+        ...atual,
+        ...(resposta.data.marca ? { marca: resposta.data.marca } : {}),
+        ...(resposta.data.modelo ? { modelo: resposta.data.modelo } : {}),
+        ...(resposta.data.ano ? { ano: String(resposta.data.ano) } : {}),
+      }));
+      setMensagemPlaca({ tipo: 'sucesso', texto: 'Dados do veículo preenchidos pela placa.' });
+    } catch (err) {
+      setMensagemPlaca({
+        tipo: 'erro',
+        texto: err.response?.data?.erro || 'Não foi possível consultar a placa. Você pode preencher os dados manualmente.',
+      });
+    } finally {
+      setConsultandoPlaca(false);
+    }
   }
 
   async function selecionarMarca(e) {
@@ -154,7 +181,17 @@ export default function CadastroVeiculo() {
           <div className="form-grid">
             <div>
               <label htmlFor="placa">Placa *</label>
-              <input id="placa" name="placa" value={form.placa} onChange={handleChange} required maxLength="7" placeholder="ABC1D23" />
+              <div className="placa-consulta">
+                <input id="placa" name="placa" value={form.placa} onChange={handleChange} required maxLength="7" placeholder="ABC1D23" />
+                <button type="button" onClick={buscarPlaca} disabled={consultandoPlaca || !form.placa.trim()}>
+                  {consultandoPlaca ? 'Buscando...' : 'Buscar placa'}
+                </button>
+              </div>
+              {mensagemPlaca && (
+                <p className={`placa-consulta-mensagem ${mensagemPlaca.tipo}`} role="status">
+                  {mensagemPlaca.texto}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="tipo">Tipo de veículo *</label>

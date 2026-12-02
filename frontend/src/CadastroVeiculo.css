@@ -61,6 +61,46 @@
   font-size: 12.5px;
 }
 
+.placa-consulta {
+  display: flex;
+  gap: 8px;
+}
+
+.placa-consulta input {
+  min-width: 0;
+  flex: 1;
+}
+
+.placa-consulta button {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.placa-consulta button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.placa-consulta-mensagem {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+.placa-consulta-mensagem.sucesso {
+  color: #0e7a6b;
+}
+
+.placa-consulta-mensagem.erro {
+  color: #b3261e;
+}
+
 .veiculos-heading {
   display: flex;
   align-items: baseline;
