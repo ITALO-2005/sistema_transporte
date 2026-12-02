@@ -6,6 +6,7 @@ services:
       - "3333:3333"
     environment:
       API_NINJAS_KEY: ${API_NINJAS_KEY:-}
+      SIMPLES_API_KEY: ${SIMPLES_API_KEY:-}
 
   frontend:
     build: ./frontend
