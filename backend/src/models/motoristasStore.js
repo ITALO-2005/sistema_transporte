@@ -1,3 +1,6 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
 let motoristas = [];
 let proximoId = 1;
 
@@ -37,6 +40,72 @@ function criar(dados) {
 function limpar() {
   motoristas = [];
   proximoId = 1;
+}
+
+function carregarSeedLocal() {
+  const arquivo = path.join(__dirname, '../data/motoristas.local.json');
+  if (!fs.existsSync(arquivo)) {
+    return;
+  }
+
+  try {
+    const conteudo = fs.readFileSync(arquivo, 'utf8');
+    if (!conteudo.trim()) {
+      return;
+    }
+
+    const dados = JSON.parse(conteudo);
+    const cnhs = new Set();
+    const invalido =
+      !Array.isArray(dados) ||
+      dados.some((motorista) => {
+        if (
+          !motorista ||
+          typeof motorista !== 'object' ||
+          Array.isArray(motorista) ||
+          typeof motorista.nome !== 'string' ||
+          !motorista.nome.trim() ||
+          typeof motorista.cnh !== 'string' ||
+          !motorista.cnh.trim() ||
+          (motorista.situacao !== undefined &&
+            !['Ativo', 'Inativo'].includes(motorista.situacao)) ||
+          (motorista.cpf !== undefined && typeof motorista.cpf !== 'string') ||
+          (motorista.categoriaCnh !== undefined &&
+            typeof motorista.categoriaCnh !== 'string') ||
+          (motorista.telefone !== undefined && typeof motorista.telefone !== 'string')
+        ) {
+          return true;
+        }
+
+        const cnhNormalizada = normalizarCnh(motorista.cnh);
+        if (cnhs.has(cnhNormalizada)) {
+          return true;
+        }
+        cnhs.add(cnhNormalizada);
+        return false;
+      });
+
+    if (invalido) {
+      throw new Error('Formato inválido');
+    }
+
+    dados.forEach((motorista) => {
+      criar({
+        nome: motorista.nome,
+        cpf: typeof motorista.cpf === 'string' ? motorista.cpf : '',
+        cnh: motorista.cnh,
+        categoriaCnh: typeof motorista.categoriaCnh === 'string' ? motorista.categoriaCnh : '',
+        telefone: typeof motorista.telefone === 'string' ? motorista.telefone : '',
+        situacao: motorista.situacao || 'Ativo',
+      });
+    });
+  } catch {
+    console.warn('Não foi possível carregar backend/src/data/motoristas.local.json; arquivo ignorado.');
+  }
+}
+
+if (process.env.NODE_ENV !== 'test') {
+  carregarSeedLocal();
 }
 
 module.exports = { listar, listarAtivos, buscarPorId, buscarPorCnh, criar, limpar };

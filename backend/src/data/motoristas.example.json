@@ -1,0 +1,26 @@
+[
+  {
+    "nome": "Motorista Exemplo 1",
+    "cpf": "000.000.000-11",
+    "cnh": "10000000001",
+    "categoriaCnh": "D",
+    "telefone": "(83) 90000-0011",
+    "situacao": "Ativo"
+  },
+  {
+    "nome": "Motorista Exemplo 2",
+    "cpf": "000.000.000-22",
+    "cnh": "10000000002",
+    "categoriaCnh": "C",
+    "telefone": "(83) 90000-0022",
+    "situacao": "Ativo"
+  },
+  {
+    "nome": "Motorista Exemplo 3",
+    "cpf": "000.000.000-33",
+    "cnh": "10000000003",
+    "categoriaCnh": "B",
+    "telefone": "(83) 90000-0033",
+    "situacao": "Inativo"
+  }
+]
